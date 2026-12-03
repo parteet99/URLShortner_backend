@@ -39,7 +39,9 @@ export const getAllUrls = async () => {
 export const incrementClicks = async (shortCode) => {
     const query = `
         UPDATE urls
-        SET clicks = clicks + 1
+        SET
+            clicks = clicks + 1,
+            last_clicked_at = CURRENT_TIMESTAMP
         WHERE short_code = $1
         RETURNING *
     `

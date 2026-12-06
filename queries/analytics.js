@@ -1,4 +1,4 @@
-import pool from "../config/db";
+import pool from "../config/db.js";
 
 // get overall analytics
 export const getOverallAnalytics = async () => {
@@ -11,8 +11,8 @@ export const getOverallAnalytics = async () => {
             COUNT(*) FILTER (
                 WHERE is_active = false
             ) AS inactive_urls,
-            COALESCE(SUM(click), 0) AS total_clicks,
-            COALESCE(AVG(click), 0) AS average_clicks
+            COALESCE(SUM(clicks), 0) AS total_clicks,
+            COALESCE(AVG(clicks), 0) AS average_clicks
         FROM urls
     `
     const result = await pool.query(query);
@@ -23,7 +23,7 @@ export const getOverallAnalytics = async () => {
 // get analytics of particular url
 export const getUrlAnalytics = async (id) => {
     const query = `
-        SELECT id, original_url, short_code, click, is_active, created_at
+        SELECT id, original_url, short_code, clicks, is_active, created_at
         FROM urls
         WHERE id = $1
     `
@@ -37,7 +37,7 @@ export const getUrlAnalytics = async (id) => {
 // get top performing URL
 export const performingUrl = async (limit = 10) => {
     const query = `
-        SELECT id, original_url, short_code, click, created_at
+        SELECT id, original_url, short_code, clicks, created_at
         FROM urls
         WHERE is_active = true
         ORDER By created_at DESC
@@ -52,7 +52,7 @@ export const performingUrl = async (limit = 10) => {
 // get recently created URLs
 export const getRecentUrls = async (limit = 10) => {
     const query = `
-        SELECT id, original_url, short_code, click, created_at
+        SELECT id, original_url, short_code, clicks, created_at
         FROM urls
         ORDER BY created_at DESC
         LIMIT $1

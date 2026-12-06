@@ -7,6 +7,7 @@ import {
 } from "../queries/urlQueries.js";
 
 import { nanoid } from "nanoid";
+import { validateUrl } from "../utils/validateUrl.js";
 
 
 //create short url
@@ -21,19 +22,7 @@ export const createUrl = async (req, res) => {
             });
         }
 
-        // validate url
-        let parseUrl;
-
-        try {
-            parseUrl = new URL(originalUrl);
-        } catch {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid URL format"
-            })
-        }
-
-        if (!["http:", "https:"].includes(parseUrl.protocol)) {
+        if (!validateUrl(originalUrl)) {
             return res.status(400).json({
                 success: false,
                 message: "Only HTTP and HTTPS URLs are allowed."

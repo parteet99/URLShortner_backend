@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import pool from "./config/db.js";
 
 import urlRoutes from "./routes/urlRoutes.js";
+import urlAnalytics from "./routes/analyticsRoutes.js";
 import { redirectUrl } from "./controller/urlController.js";
 
 dotenv.config();
@@ -16,8 +17,11 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// api routes
+// url
 app.use("/api/url", urlRoutes);
+
+// analytics
+app.use("/api/analytics", urlAnalytics)
 
 // redirect route
 app.use("/:shortCode", redirectUrl);

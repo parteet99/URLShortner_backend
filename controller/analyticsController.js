@@ -1,5 +1,4 @@
-import { getDailyClicks, getOverallAnalytics, getRecentUrls, getUrlAnalytics, performingUrl } from "../queries/analytics";
-import { validateUrl } from "../utils/validateUrl";
+import { getDailyClicks, getOverallAnalytics, getRecentUrls, getUrlAnalytics, performingUrl } from "../queries/analytics.js";
 
 //get overall analytics
 export const overallAnalytics = async (req, res) => {
@@ -32,7 +31,7 @@ export const urlAnalytics = async (req, res) => {
                 message: "Invalid URL ID"
             });
         }
-        
+
         if (!id) {
             return res.status(400).json({
                 success: false,

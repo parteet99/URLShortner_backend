@@ -1,9 +1,9 @@
-import { getDailyClicks, getOverallAnalytics, getRecentUrls, getUrlAnalytics, performingUrl } from "../queries/analytics.js";
+import { getDailyClicks, getOverallAnalytics, getRecentUrls, getUrlAnalytics, performingUrl, getOverallDailyClicks } from "../queries/analytics.js";
 
 //get overall analytics
 export const overallAnalytics = async (req, res) => {
     try {
-        const analytics = await getOverallAnalytics();
+        const analytics = await getOverallAnalytics(req.session.user_id);
 
         return res.status(200).json({
             success: true, 
@@ -39,7 +39,7 @@ export const urlAnalytics = async (req, res) => {
             })
         }
 
-        const analytics = await getUrlAnalytics(id);
+        const analytics = await getUrlAnalytics(id, req.session.user_id);
         if (!analytics) {
             return res.status(404).json({
                 success: false,
@@ -71,7 +71,7 @@ export const topUrls = async (req, res) => {
             100
         );
 
-        const urls = await performingUrl(limit);
+        const urls = await performingUrl(limit, req.session.user_id);
 
         return res.status(200).json({
             success: true,
@@ -96,7 +96,7 @@ export const recentUrls = async (req, res) => {
             100
         );
 
-        const urls = await getRecentUrls(limit);
+        const urls = await getRecentUrls(limit, req.session.user_id);
 
         return res.status(200).json({
             success: true,
@@ -126,7 +126,7 @@ export const dailyClicks = async (req, res) => {
             });
         }
 
-        const analytics = await getUrlAnalytics(id);
+        const analytics = await getUrlAnalytics(id, req.session.user_id);
         if (!analytics) {
             return res.status(404).json({
                 success: false,
@@ -134,7 +134,7 @@ export const dailyClicks = async (req, res) => {
             });
         }
 
-        const clicks = await getDailyClicks(id);
+        const clicks = await getDailyClicks(id, req.session.user_id);
 
         return res.status(200).json({
             success: true,
@@ -146,6 +146,26 @@ export const dailyClicks = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to fetch daily clicks statistics"
+        })
+    }
+}
+
+// get overall daily click statistics
+export const overallDailyClickStatistics = async (req, res) => {
+    try {
+        const analytics = await getOverallDailyClicks(req.session.user_id);
+
+        return res.status(200).json({
+            success: true,
+            message: "Overall daily clicks fetched successfully",
+            data: analytics
+        })
+    } catch (error) {
+        console.error("Error fetching overall daily clicks", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch overall daily clicks"
         })
     }
 }

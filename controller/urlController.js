@@ -6,8 +6,6 @@ import {
     incrementClicks
 } from "../queries/urlQueries.js";
 
-import pool from "../config/db.js";
-import { issueSession, setSession } from "../middleware/auth.js";
 import { nanoid } from "nanoid";
 import { validateUrl } from "../utils/validateUrl.js";
 
@@ -31,18 +29,12 @@ export const createUrl = async (req, res) => {
             })
         }
 
-        if (!req.session) {
-            const guest = await issueSession(pool);
-            setSession(res, guest.token);
-            req.session = { token_hash: guest.key, user_id: null };
-        }
         const shortCode = nanoid(7);
         const newUrl = await createShortUrl(
             originalUrl,
-            shortCode, req.session
+            shortCode
         );
 
-        if (!newUrl) return res.status(403).json({code:"GUEST_LIMIT",message:"Sign up to create more links."});
         return res.status(201).json({
             success: true,
             message: "Short URL created successfully",
@@ -68,7 +60,7 @@ export const redirectUrl = async (req, res) => {
         const { shortCode } = req.params;
 
         const url = await getUrlByCode(shortCode);
-        if (!url || !url.is_active) {
+        if (!url) {
             return res.status(404).json({
                 success: false,
                 message: "Short URL not found"
@@ -90,7 +82,7 @@ export const redirectUrl = async (req, res) => {
 // get all urls
 export const getUrls = async (req, res) => {
     try {
-        const urls = await getAllUrls(req.session.user_id);
+        const urls = await getAllUrls();
 
         return res.status(200).json({
             success: true,
@@ -111,7 +103,7 @@ export const deletedUrl = async (req, res) => {
     try {
         const { shortCode } = req.params;
 
-        const deletedUrl = await deleteUrl(shortCode,req.session.user_id);
+        const deletedUrl = await deleteUrl(shortCode);
         if (!deletedUrl) {
             return res.status(400).json({
                 success: false,

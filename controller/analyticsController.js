@@ -1,4 +1,4 @@
-import { getDailyClicks, getOverallAnalytics, getRecentUrls, getUrlAnalytics, performingUrl } from "../queries/analytics.js";
+import { getDailyClicks, getOverallAnalytics, getRecentUrls, getUrlAnalytics, performingUrl, getOverallDailyClicks } from "../queries/analytics.js";
 
 //get overall analytics
 export const overallAnalytics = async (req, res) => {
@@ -146,6 +146,27 @@ export const dailyClicks = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to fetch daily clicks statistics"
+        })
+    }
+}
+
+
+// overall daily clicks
+export const overallDailyClicks = async (req, res) => {
+    try {
+        const analytics = await getOverallDailyClicks();
+
+        return res.status(200).json({
+            succesS: true,
+            message: "Overall daily clicks fetched successfully",
+            data: analytics
+        })
+    } catch (error) {
+        console.error("Error fetching overall daily clicks", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch overall daily clicks"
         })
     }
 }

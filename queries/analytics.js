@@ -79,3 +79,17 @@ export const getDailyClicks = async (id) => {
     const result = await pool.query(query, params);
     return result.rows;
 }
+
+// get overall daily clicks
+export const getOverallDailyClicks = async () => {
+    const query = `
+        SELECT
+            DATE(clicked_at) AS click_date,
+            COUNT(*)::INTEGER AS total_clicks
+        FROM url_clicks
+        GROUP BY DATE(clicked_at)
+        ORDER BY click_date ASC
+    `
+    const result = await pool.query(query);
+    return result.rows;
+}

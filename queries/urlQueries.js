@@ -38,12 +38,21 @@ export const getAllUrls = async () => {
 // increment url clicks
 export const incrementClicks = async (shortCode) => {
     const query = `
-        UPDATE urls
-        SET
-            clicks = clicks + 1,
-            last_clicked_at = CURRENT_TIMESTAMP
-        WHERE short_code = $1
-        RETURNING *
+        WITH updated_url AS (
+            UPDATE urls
+            SET
+                clicks = clicks + 1,
+                last_clicked_at = CURRENT_TIMESTAMP
+            WHERE short_code = $1
+                AND is_active = true
+            RETURNING *
+        ),
+        recorded_click AS (
+            INSERT INTO url_clicks (url_id)
+            SELECT id FROM updated_url
+            RETURNING id
+        )
+        SELECT * FROM updated_url
     `
     const params = [shortCode];
     const result = await pool.query(query, params);

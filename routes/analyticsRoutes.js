@@ -1,5 +1,5 @@
 import express from "express";
-import { overallAnalytics, dailyClicks, recentUrls, topUrls, urlAnalytics } from "../controller/analyticsController.js"
+import { overallAnalytics, dailyClicks, recentUrls, topUrls, urlAnalytics, overallDailyClicks } from "../controller/analyticsController.js"
 
 const router = express.Router();
 
@@ -14,6 +14,9 @@ router.get("/recent", recentUrls);
 
 // Get daily click statistics for a specific URL
 router.get("/:id/daily-clicks", dailyClicks);
+
+// get overall daily click statistics
+router.get("/daily-clicks", overallDailyClicks);
 
 // Get analytics for a specific URL
 router.get("/:id", urlAnalytics);

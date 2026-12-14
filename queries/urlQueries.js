@@ -74,3 +74,16 @@ export const deleteUrl = async (shortCode) => {
     return result.rows[0];
 }
 
+// Change URL status
+export const changeStatus = async (shortCode) => {
+    const query = `
+        UPDATE urls
+        SET is_active = NOT is_active
+        WHERE short_code = $1
+        RETURNING *
+        `
+    const params = [shortCode];
+    const result = await pool.query(query, params);
+    return result.rows[0];
+}
+

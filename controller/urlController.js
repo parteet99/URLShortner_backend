@@ -3,7 +3,8 @@ import {
     deleteUrl,
     getAllUrls,
     getUrlByCode,
-    incrementClicks
+    incrementClicks,
+    changeStatus
 } from "../queries/urlQueries.js";
 
 import { nanoid } from "nanoid";
@@ -120,6 +121,35 @@ export const deletedUrl = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Internal server error"
+        })
+    }
+}
+
+// update the url status
+export const updateUrlStatus = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const updatedUrl = await changeStatus(id);
+        if (!updatedUrl) {
+            return res.status(404).json({
+                success: false,
+                message: "URL not found"
+            })
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: updatedUrl.is_active
+                ? "URL activated successfully"
+                : "URL deactivated successfully",
+            data: updatedUrl
+        })
+    } catch (error) {
+        console.error("Error toggling URL status", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to update URL status"
         })
     }
 }

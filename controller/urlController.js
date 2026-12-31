@@ -61,16 +61,23 @@ export const redirectUrl = async (req, res) => {
         const { shortCode } = req.params;
 
         const url = await getUrlByCode(shortCode);
-        if (!url) {
+        if (!url) {  //check if url exists
             return res.status(404).json({
                 success: false,
                 message: "Short URL not found"
             });
         }
 
+        if (!url.is_active) {  //check if URL is active
+            return res.status(403).json({
+                success: false,
+                message: "This URL is currently inactive"
+            })
+        }
+
         await incrementClicks(shortCode);
 
-        return res.redirect(url.original_url);
+        return res.redirect(302, url.original_url);
     } catch (error) {
         console.error("Error redirecting to original url", error);
         return res.status(500).json({

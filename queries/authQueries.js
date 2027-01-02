@@ -1,4 +1,4 @@
-import pool from "../config/db";
+import pool from "../config/db.js";
 
 // create new user
 export const createNewUser = async (name, email, passwordHash) => {

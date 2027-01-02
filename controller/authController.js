@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 
-import { createNewUser, getUserByEmail } from "../queries/authQueries";
-import generateToken from "../utils/generateToken";
+import { createNewUser, getUserByEmail } from "../queries/authQueries.js";
+import generateToken from "../utils/generateToken.js";
 
 // register user
 export const registerUser = async (req, res) => {
@@ -175,5 +175,14 @@ export const logoutUser = async (req, res) => {
     return res.status(200).json({
         success: true,
         message: "Logout successful"
+    })
+}
+
+// get authenticated user profile
+export const getProfile = async (req, res) => {
+    return res.status(200).json({
+        success: true,
+        message: "Profiled fetched successfully",
+        data: req.user
     })
 }

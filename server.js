@@ -23,6 +23,9 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 
+// authentication route
+app.use("/api/auth", authRoutes);
+
 // url
 app.use("/api/url", urlRoutes);
 
@@ -31,9 +34,6 @@ app.use("/api/analytics", urlAnalytics)
 
 // redirect route
 app.use("/:shortCode", redirectUrl);
-
-// authentication route
-app.use("/api/auth", authRoutes);
 
 
 async function startServer() {
